@@ -1,58 +1,73 @@
 # Agentic HALO
 
-**Autoregressive Base-LM Writing & Paraphrasing With Pre-2023 Human Style Primers, Modal vLLM FP8 Continuous Batching, and Receipt-Locked Verification.**
-
-Agentic HALO separates **planning and fact curation** (handled by a coding/writing agent) from **surface token generation** (handled by an unaligned, zero-RLHF base language model: `allenai/OLMo-2-0325-32B` in lossless `FP8_DYNAMIC`). Instead of rewriting text with an instruction-tuned LLM—which leaves strong RLHF statistical fingerprints—the agent steers a base model with short `0–4` word prompts and compiles the final essay from contiguous, cryptographically receipt-locked base-LM spans (`88–96%` base-LM copy rate).
-
-Built through a 10-phase empirical study (`v0` → `v9`, **44 commercial detector evaluations** logged in [`research_archive/`](research_archive/)), inspired by **HIP** (*Base Models Look Human to AI Detectors*, `arXiv:2605.19516`) and **HALO** (*Agents Can Use Base Models to Evade AI Detection*, `arXiv:2609.31876`).
+**A research tool for rewriting and drafting essays that read naturally and avoid standard AI-writing fingerprints—without sacrificing factual accuracy.**
 
 ---
 
-## Key Results (`v9: T9_FP8_SweetSpot`)
+## Why This Exists (In Plain English)
 
-Evaluated across 3 benchmark essays (**Camcorders**, **mRNA Vaccines**, **Tokyo Zoning**), comparing the original AI drafts against our best configurations (`AI%` — lower is better):
+Modern chatbots like ChatGPT and Claude are heavily trained to sound polite, structured, and polished. That polish leaves a distinct statistical "AI accent"—predictable phrasing, tidy sentence rhythms, and favorite punctuation habits—that AI detectors easily spot. Even asking a chatbot to *"rewrite this to sound human"* usually fails, because the chatbot is still writing with the exact same accent.
 
-| Run | Engine / Key Settings | Pangram AI% (Cam / mRNA / Tokyo) | GPTZero AI% (Cam / mRNA / Tokyo) | ZeroGPT AI% (Cam / mRNA / Tokyo) | Avg Copy | NLI Contra | Prose Quality |
-|---|---|---:|---:|---:|---:|---:|---|
-| `ORIGINAL` | Source AI drafts | — | — | — | 0.00 | 0.000 | Dense textbook (`FKGL 13–18`) |
-| `T5` | `hf_8bit`, `T=1.13–1.22`, `0` EmD, `~$1.35/essay` | `0 / 0 / 0` (**0.0%**) | `0 / 6 / 4` (3.3%) | `0 / 0 / 37.1` (12.4%) | 0.924 | 0.0030 | Good mRNA, jerky Camcorders, ESL Tokyo |
-| `T6` | `vllm_fp8`, `T=1.06`, `18/18` microfix, `$0.25/essay` | `17 / 0 / 0` (5.7%) | `0 / 0 / 0` (**0.0%**) | `66.8 / 3.6 / 49.6` (40.0%) | 0.864 | 0.0034 | Clean, enjoyable prose |
-| `T7a` | `vllm_fp8`, `T=1.12`, `6/2/2` EmD, `$0.53/essay` | `44 / 27 / 0` (23.7%) | `8 / 10 / 2` (6.7%) | `15 / 37 / 69` (40.3%) | 0.896 | 0.0029 | Clean prose, bloated 6 paras |
-| `T8` | `vllm_fp8`, `T=1.15`, loose floor, `$0.21/essay` | `0 / 0 / 19` (6.3%) | `10 / 19 / 0` (9.7%) | `0 / 14 / 82` (32.0%) | 0.868 | 0.0045 | Awkward purple phrases & choppy stubs |
-| **`T9`** | **`vllm_fp8_async`, `T=1.10`, `0` EmD, strict native floor** | **`0 / 0 / 0` (0.0%)** | **`0 / 8 / 0` (2.7%)** | **`26 / 55 / 0` (27.0%)** | **0.895** | **0.0031** | **Clean magazine prose; Tokyo `0/0/0` sweep** |
+**Agentic HALO** splits the job in two:
+1. **A smart AI agent acts as the editor** — it plans the outline, keeps track of every fact, and checks that nothing is invented or garbled. It **almost never writes the prose itself**.
+2. **An unpolished "base" AI model (`OLMo-2-32B`) writes the actual sentences** — because a raw base model hasn't been trained to talk like a chatbot, its writing naturally looks much closer to real human text. We also show it a short, real **pre-2023 human writing sample** (on an unrelated topic) so it mirrors natural rhythm and tone.
 
-### Honest Limitations & Empirical Findings
-1. **Supervised Open-Weight Classifiers (`Originality.ai`):** On `T9` Tokyo (`0%` Pangram / `0%` GPTZero / `0%` ZeroGPT), Originality.ai flagged `88%` AI while scoring the verified 2006 human primer (`tokyo.txt`) at `98%` Human. This confirms that aggressive supervised classifiers trained on open-weight models and paraphrasers can still detect the combination of post-2023 base-LM smoothness (`OLMo-2-0325-32B`) and heavy Best-of-N selection.
-2. **Prose Craft vs. Frontier LLMs:** Purely on writing craft, `T9` essays are more readable and human-paced than dense AI originals (`FKGL 9–13` vs. `13–18`), roughly **85–90% of the way to publication-ready**, with small draft-level blemishes (occasional contractions, loose transitions) best cleaned up by a 5-minute human read-through.
-3. **1-to-1 LLM Token Contamination:** Editing even `16.1%` of words with an instruction-tuned LLM immediately re-contaminates Pangram/GPTZero/ZeroGPT; Stage-3 microfixes must stay `<= 1%` (strictly mechanical fixes) and preserve `copy_rate >= 0.85`.
-4. **FP8 vs. 4-bit AWQ (`T7a` vs. `T7b`):** Lossless `FP8_DYNAMIC` beat `W4A16` AWQ on raw lexical richness (`MATTR-100`) and subjective readability across all 3 topics because `Olmo2ForCausalLM` is missing from `llmcompressor`'s AWQ smoothing registry (leaving 6/7 linear layers as unsmoothed RTN 4-bit).
+The result is a piece of writing where **~90% of the words come directly from the base model**, verified word-for-word before the final document is assembled.
 
-Full experiment logs and all 44 commercial evaluations live in [`research_archive/RESEARCH_LOG.md`](research_archive/RESEARCH_LOG.md) and [`research_archive/commercial_evals.csv`](research_archive/commercial_evals.csv).
+*Built across 10 rounds of testing (`v0` → `v9`, **44 real detector checks** logged in [`research_archive/`](research_archive/)), inspired by two research papers: **HIP** (`arXiv:2605.19516`) and **HALO** (`arXiv:2609.31876`).*
 
 ---
 
-## Architecture
+## Results Across 3 Test Essays
+
+We tested every version of the system on the same three AI-written essays (**History of Camcorders**, **How mRNA Vaccines Work**, and **Why Tokyo Keeps Rent Affordable**) and ran the outputs through three major AI detectors.
+
+*Lower AI% is better (`0%` = judged 100% human).*
+
+| Version | What Changed | Pangram AI% (Cam / mRNA / Tokyo) | GPTZero AI% (Cam / mRNA / Tokyo) | ZeroGPT AI% (Cam / mRNA / Tokyo) | How It Reads |
+|---|---|---:|---:|---:|---|
+| `T5` | First working version with pre-2023 human style samples | `0 / 0 / 0` (**0% avg**) | `0 / 6 / 4` (3.3% avg) | `0 / 0 / 37` (12.4% avg) | Good mRNA, choppy Camcorders, awkward Tokyo |
+| `T6` | Faster 8-bit cloud setup + smoother writing settings | `17 / 0 / 0` (5.7% avg) | `0 / 0 / 0` (**0% avg**) | `67 / 4 / 50` (40.0% avg) | Clean, enjoyable prose |
+| `T7a` | Longer chunks, relaxed punctuation rules (allowed em-dashes) | `44 / 27 / 0` (23.7% avg) | `8 / 10 / 2` (6.7% avg) | `15 / 37 / 69` (40.3% avg) | Clean prose, but long heavy paragraphs |
+| `T8` | Banned em-dashes + random pick among passing drafts | `0 / 0 / 19` (6.3% avg) | `10 / 19 / 0` (9.7% avg) | `0 / 14 / 82` (32.0% avg) | Mix of clean lines and weird phrasing |
+| **`T9` (Best)** | **Balanced creativity + strict readability filter + longer smooth chunks** | **`0 / 0 / 0` (0% avg)** | **`0 / 8 / 0` (2.7% avg)** | **`26 / 55 / 0` (27.0% avg)** | **Clean magazine-style prose; Tokyo hit `0 / 0 / 0`** |
+
+You can read all the source essays and final `T9` outputs yourself in [`benchmarks/outputs/T9_FP8_SweetSpot/`](benchmarks/outputs/T9_FP8_SweetSpot/).
+
+---
+
+## Honest Limitations & What We Learned
+
+This project is an honest experiment, not magic. Here is what actually worked and where the limits are:
+
+1. **It won't fool every detector on earth (`Originality.ai`):** Our best Tokyo essay scored **0% AI** on Pangram, GPTZero, and ZeroGPT—yet **Originality.ai** still flagged it at **88% AI** (while scoring our real 2006 human writing sample at **98% Human**). Aggressive classifiers trained specifically on open-weight AI models and paraphrasers can still detect subtle patterns in base models and heavy AI filtering.
+2. **Writing quality is ~85–90% of the way to finished:** Compared to the original AI drafts, `T9` is much easier and more pleasant to read (shorter sentences, concrete examples, less robotic phrasing). However, it reads like a strong **first draft**—you'll still want a 5-minute human read-through to smooth out a few rough transitions or casual words before submitting anything formal.
+3. **Don't let a chatbot "polish" the draft afterward:** In a controlled test, editing just **16%** of a clean essay with a normal AI immediately drove Pangram from `0% → 18%`, GPTZero from `10% → 22%`, and ZeroGPT from `0% → 47%`. Any automated final fix is capped at `<= 1%` of words (strictly tiny typos/capitalization).
+4. **8-bit beats 4-bit for writing quality:** Compressing the 32B base model to 4-bit made it cheaper to run, but noticeably degraded sentence flow and vocabulary. Running it at **8-bit (FP8)** preserved natural prose while still cutting cloud GPU costs by more than 5× compared to our early setup.
+
+Full experiment notes and all 44 detector evaluations are in [`research_archive/RESEARCH_LOG.md`](research_archive/RESEARCH_LOG.md) and [`research_archive/commercial_evals.csv`](research_archive/commercial_evals.csv).
+
+---
+
+## How It Works
 
 ```mermaid
 flowchart LR
-    S0["Stage 0: Style Primer\n(Pre-2023 English primary source)"] --> S1["Stage 1: Architect\n(Fact ledger + narrative arc)"]
-    S1 --> S2["Stage 2: Autoregressive Curation\n(Parallel section writers + ./halo continue)"]
-    S2 <--> GPU["Modal L40S: OLMo-2-32B FP8\nAsyncLLMEngine + Prefix Cache + Desklib"]
-    S2 --> S3["Stage 3: Read-Aloud Audit\n(<=1% microfix scored on Modal T4)"]
-    S3 --> S4["Stage 4: Receipt-Locked Build\n(SHA-256 + >=0.85 copy + 0 8-gram leaks)"]
+    S0["1. Pick a Style Sample\nFind a real pre-2023 human passage\nin the same genre (unrelated topic)"] --> S1["2. Plan the Facts\nBreak the old outline into a fresh\nstructure + fact checklist"]
+    S1 --> S2["3. Draft With the Base Model\nNudge OLMo-2-32B with 0-4 words,\ngenerate 5 options, keep clean ones"]
+    S2 <--> GPU["Cloud GPU (Modal)\nRuns OLMo-2-32B + fast AI-tone check"]
+    S2 --> S3["4. Final Check & Lock\nTiny typo fixes (<=1%) + verify\n>=85% came verbatim from base model"]
 ```
 
-### Zero-Loss Compute Optimizations (`halo_engine/modal_server.py`)
-- **`vllm.AsyncLLMEngine` continuous batching** on a single `L40S` (`max_containers=1`, `max_num_seqs=24`, lossless `FP8_DYNAMIC` weights + `bfloat16` KV cache) — measured **`2.64×` 3-way concurrent speedup** (`11.42s` combined vs. `30.11s` serialized, `6.26–7.01s/batch`).
-- **Steered `\n\n` early-stop** to avoid decoding discarded second paragraphs.
-- **Append-only `800w` rolling draft window** for near-100% vLLM KV prefix-cache reuse across `p1–p7`.
-- **T4-first batched `ScorerWorker`** (`gpu=["T4", "L4", "A10", "L40S"]`) for Stage-3 `microfix` Desklib checks (`diff = 0.0000` parity vs. L40S, eliminating L40S cold wakeups) and 18-essay NLI/BGE/Desklib scoring in `45.4s` (`~$0.007`).
+- **Why a pre-2023 style sample?** Showing the base model 1–2 paragraphs of real pre-AI human writing (from a newspaper, book, or academic journal on a completely different topic) sets its rhythm and vocabulary without copying any facts.
+- **Why random selection among passing drafts?** If an AI editor always picks the single "prettiest" option out of dozens of tries, its own chatbot taste leaks back into the essay. Filtering out bad drafts first—then picking randomly among the clean ones—breaks that bias.
+- **Speed & cost (for developers):** The Modal server (`halo_engine/modal_server.py`) uses continuous batching (`vLLM AsyncLLMEngine`) so multiple essays or report sections share **one** `L40S` GPU (`2.6×` faster when drafting 3 essays at once, `~6–7s` per batch) and offloads small scoring checks to a cheap `T4` GPU.
 
 ---
 
-## Quickstart (Modal Serverless GPUs)
+## Quickstart (Running on Modal Cloud GPUs)
 
-### 1. Prerequisites
+### 1. Install the Local CLI
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -60,72 +75,73 @@ pip install -r requirements.txt
 modal setup
 ```
 
-### 2. Pre-Quantize `OLMo-2-0325-32B` to `FP8_DYNAMIC` Once (~5 min on H100, ~$0.31)
-Saves the `31 GiB` compressed-tensors checkpoint to the persistent Modal Volume `hip-bench-v3-hf-cache`:
+### 2. Prepare the 8-bit Base Model (One-Time Setup, ~5 min, ~$0.31)
+Compresses `OLMo-2-32B` to 8-bit once and saves it to your Modal storage volume:
 ```bash
 modal run halo_engine/quantize_olmo_fp8.py
 ```
 
-### 3. Deploy the Inference & Scoring Server
+### 3. Deploy the Server
 ```bash
 modal deploy halo_engine/modal_server.py
 ./halo health
 ```
 
-### 4. Run the Autoregressive HALO Workflow
+### 4. Draft an Essay Step-by-Step
 ```bash
-# Initialize a run directory with a plan, source, and pre-2023 style primer
+# 1. Start a new project with your outline, source draft, and pre-2023 style sample
 ./halo init runs/camcorders \
   --plan benchmarks/plans/01_tech_history_camcorders.plan.json \
   --source benchmarks/sources/01_tech_history_camcorders.txt \
   --style-primer benchmarks/primers/camcorders.txt \
   --mode autoregressive --server fp8
 
-# Sample K=5 continuations at T=1.10 with binary [PASS] / [FAIL:AI-TONE] Desklib gate
+# 2. Ask the base model for 5 natural continuations from a short 0-4 word nudge
 ./halo continue runs/camcorders --steer "Sony's 1983 Betamovie" --new-para --n 5 --temp 1.10 --max-tokens 140
 
-# Append using CLI-enforced SystemRandom selection among ALL clean passing candidates
+# 3. Pass all clean, accurate options so the tool picks randomly among them
 ./halo append runs/camcorders --options '[{"choice":"C0","quote":"..."},{"choice":"C3","quote":"..."}]'
 
-# Check progress, copy rate, em-dashes, and fact ledger coverage
+# 4. Check word count, base-model %, and remaining facts
 ./halo status runs/camcorders
 
-# Optional ultra-sparing Stage-3 mechanical microfix (scored on T4)
+# 5. (Optional) Apply a tiny mechanical typo fix (capped at <=1% of words)
 ./halo microfix runs/camcorders --para p5 --text-file /tmp/edit_p5.txt
 
-# Compile final output strictly from SHA-256 verified receipts
+# 6. Compile the verified final text file
 ./halo build runs/camcorders --out outputs/camcorders.txt
 ```
 
-See [`.agents/skills/halo-writer/SKILL.md`](.agents/skills/halo-writer/SKILL.md) for the complete agent skill protocol (Stage 0 dynamic primer discovery through Stage 4 compilation).
+If you use an AI coding agent to run this workflow automatically, point it to [`.agents/skills/halo-writer/SKILL.md`](.agents/skills/halo-writer/SKILL.md).
 
 ---
 
-## Repository Structure
+## What's in This Repo
 
 ```text
 .
-├── halo                            # Local CLI entrypoint
+├── halo                            # Command-line tool for running the workflow
 ├── halo_engine/
-│   ├── cli.py                      # Autoregressive continuation, append, undo, microfix, build, score
-│   ├── modal_server.py             # Modal AsyncLLMEngine FP8 server + T4 ScorerWorker
-│   ├── text_ops.py                 # Copy-rate verification, 8-gram leak checks, microfix diff guardrails
-│   ├── quantize_olmo_fp8.py        # One-time offline FP8_DYNAMIC quantization script
-│   └── quantize_olmo_awq.py        # Offline W4A16 AWQ quantization script (benchmarked in T7b)
+│   ├── cli.py                      # Main CLI commands (init, continue, append, build, score)
+│   ├── modal_server.py             # Cloud GPU server (OLMo-2-32B + lightweight scoring worker)
+│   ├── text_ops.py                 # Safety checks (copy %, leak checks, typo-fix limits)
+│   ├── quantize_olmo_fp8.py        # One-time 8-bit model compression script
+│   └── quantize_olmo_awq.py        # 4-bit model compression script (used in our comparison test)
 ├── .agents/skills/halo-writer/
-│   └── SKILL.md                    # Agent skill instructions for end-to-end essay/report drafting
+│   └── SKILL.md                    # Step-by-step instructions for AI agents running this tool
 ├── benchmarks/
-│   ├── sources/                    # 3 benchmark source essays
-│   ├── plans/                      # Macro re-outlines & fact ledgers
-│   ├── primers/                    # Verified pre-2023 English-original style primers + sources.json
-│   └── outputs/                    # T5–T9 final .txt essays + scores_v9.json
+│   ├── sources/                    # The 3 original AI-written test essays
+│   ├── plans/                      # Outlines and fact checklists for each essay
+│   ├── primers/                    # Verified pre-2023 human writing samples + source links
+│   └── outputs/                    # Final essays from T5 through T9 + automated scores
 └── research_archive/
-    ├── RESEARCH_LOG.md             # Full v0–v9 empirical findings (#1–#14)
-    ├── commercial_evals.csv        # 44 commercial detector evaluations joined with automated metrics
-    └── commercial_evals.json       # Same dataset in JSON
+    ├── RESEARCH_LOG.md             # Full story of all 10 experiment rounds (v0–v9)
+    ├── commercial_evals.csv        # Spreadsheet of all 44 commercial detector results
+    └── commercial_evals.json       # Same dataset in JSON format
 ```
 
 ---
 
 ## License
-MIT — see [`LICENSE`](LICENSE). Intended for academic research into AI-detection robustness, base-model prose quality, and human-in-the-loop writing workflows.
+
+MIT — see [`LICENSE`](LICENSE). Shared for research into AI-detection behavior, base-model prose quality, and human-in-the-loop writing workflows.
