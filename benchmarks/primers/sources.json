@@ -1,0 +1,49 @@
+{
+  "camcorders.txt": {
+    "sources": [
+      {
+        "title": "How the Phonograph Changed Music Forever",
+        "publisher": "Smithsonian Magazine",
+        "url": "https://www.smithsonianmag.com/arts-culture/phonograph-changed-music-forever-180957677/",
+        "published_date": "2016-01-06",
+        "english_original": true,
+        "notes": "Edited consumer-tech journalism, trimmed brand names/quotes, 0 em-dashes, 0 parentheses."
+      },
+      {
+        "title": "Seven Ways to Revamp Deserted Spaces Under New York City's Highways and Elevated Trains",
+        "publisher": "Smithsonian Magazine",
+        "url": "https://www.smithsonianmag.com/innovation/seven-ways-revamp-deserted-spaces-under-new-york-citys-highways-elevated-trains-180955726/",
+        "published_date": "2015-07-17",
+        "english_original": true,
+        "notes": "Crisp explanatory reporting paragraph (2nd unrelated source), 0 em-dashes, 0 parentheses."
+      }
+    ],
+    "total_words": 212
+  },
+  "mrna.txt": {
+    "sources": [
+      {
+        "title": "Penicillin: 75 Years of Clinical Use (PMC5403050)",
+        "publisher": "NIH / PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5403050/",
+        "published_date": "2017-05",
+        "english_original": true,
+        "notes": "Public-domain English biomedical history review, citation brackets stripped, 0 em-dashes, 0 parentheses."
+      }
+    ],
+    "total_words": 157
+  },
+  "tokyo.txt": {
+    "sources": [
+      {
+        "title": "The Shipping Container, an Idea Before Its Time",
+        "publisher": "Smithsonian Magazine",
+        "url": "https://www.smithsonianmag.com/innovation/shipping-container-idea-before-time-180963730/",
+        "published_date": "2017-06-16",
+        "english_original": true,
+        "notes": "Tightly edited infrastructure & economic history reporting, 0 em-dashes, 0 parentheses."
+      }
+    ],
+    "total_words": 203
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "title": "From Living-Room VCRs to Tapeless Video: How the Camcorder Evolved",
+  "rationale": "Opens on the concrete 1983 Sony Betamovie living-room VCR quirk, flashes back to pre-1980s two-piece studio/Portapak gear, traces 1980s cassette wars through 1995 MiniDV and 2000s tapeless formats, covers the 2008 DSLR and smartphone disruption, and closes on grounded specialized niches plus vintage tape revival.",
+  "fact_ledger": [
+    "1956: television studios began using massive 2-inch videotape machines",
+    "Before early 1980s: recording video required two separate units—a cabled camera head and a standalone tape deck",
+    "1967: Sony Portapak brought video outdoors, camera in one hand and heavy recorder on shoulder",
+    "Early 1980s: camcorders fused camera and recorder into a single handheld body",
+    "1983: Sony Betamovie, first consumer camcorder; full-size Betamax cassettes; no built-in playback (needed living-room VCR)",
+    "1984: JVC GR-C1, first VHS-C camcorder; smaller cassette playable in standard VHS decks with an adapter",
+    "1985: Sony Video8 Handycam line including compact CCD-M8; narrow 8mm cassettes; ~1 kg total; one-handed filming",
+    "Late 1980s: Hi8 sharpened analog resolution to ~400 lines; tape camcorders recorded 1990s birthdays, holidays, school recitals",
+    "1995: MiniDV shifted from analog to digital; Sony DCR-VX1000 had 3 CCD sensors, small digital cassette, FireWire port for lossless computer transfer",
+    "MiniDV adopted by independent filmmakers, news crews, and skateboarding videographers",
+    "2000: Hitachi introduced MiniDVD camcorders",
+    "2003: HDV brought affordable HD capture to MiniDV tape; Sony XDCAM and Panasonic P2 moved broadcast pros to tapeless workflows",
+    "2004: JVC released Everio, first hard-disk camcorder",
+    "2006: Sony and Panasonic launched AVCHD (HD onto flash memory and SD cards)",
+    "2006: Pure Digital debuted pocket camera soon rebranded as Flip Video (direct USB for online sharing)",
+    "Late 2008: Canon EOS 5D Mark II still camera brought full-frame 1080p video and shallow depth of field small camcorder sensors struggled to match",
+    "April 2011: Cisco discontinued Flip Video ~2 years after acquiring it as smartphones absorbed casual filming",
+    "Modern camcorders thrive in live events, houses of worship, sports, and broadcast news (long optical zooms, dependable cooling, multi-hour battery life)",
+    "Renewed interest in vintage Hi8 and MiniDV units keeps classic models in circulation"
+  ],
+  "paragraphs": [
+    {
+      "id": "p1",
+      "section": "The Single-Body Breakthrough",
+      "target_words": 100,
+      "notes": [
+        "Open with the 1983 Sony Betamovie: the first consumer camcorder recorded onto full-size Betamax cassettes yet lacked built-in playback, forcing families to slide each tape into a living-room VCR.",
+        "Step back to show why fusing camera and recorder into one handheld body in the early 1980s mattered: for decades earlier, recording video required two separate units (camera head wired to a standalone tape deck), from massive 1956 two-inch studio videotape machines to the 1967 Sony Portapak with a camera in one hand and a heavy recorder slung over the shoulder."
+      ],
+      "must_preserve": [
+        "1983 Sony Betamovie first consumer camcorder",
+        "Betamax cassettes no built-in playback living-room VCR",
+        "Two separate units camera head standalone tape deck",
+        "1956 2-inch videotape studio machines",
+        "1967 Sony Portapak outdoor shoulder recorder",
+        "Early 1980s single handheld unit"
+      ]
+    },
+    {
+      "id": "p2",
+      "section": "Cassette Wars of the 1980s",
+      "target_words": 100,
+      "notes": [
+        "Trace the rapid 1980s push toward true portability after Betamovie.",
+        "1984: JVC countered with the GR-C1, the first VHS-C camcorder, shrinking the cassette while keeping standard VHS deck playback via an adapter.",
+        "1985: Sony launched its Video8 Handycam line including the compact CCD-M8 using narrow 8mm cassettes, cutting weight to roughly 1 kilogram for one-handed filming.",
+        "Late 1980s: Hi8 lifted analog resolution to around 400 lines, making tape camcorders fixtures at 1990s birthdays, holidays, and school recitals."
+      ],
+      "must_preserve": [
+        "1984 JVC GR-C1 first VHS-C camcorder adapter",
+        "1985 Sony Video8 Handycam CCD-M8",
+        "8mm cassettes 1 kg one-handed filming",
+        "Hi8 400 lines analog resolution",
+        "1990s birthdays holidays school recitals"
+      ]
+    },
+    {
+      "id": "p3",
+      "section": "The Digital MiniDV Leap",
+      "target_words": 75,
+      "notes": [
+        "In 1995, MiniDV shifted compact camcorders from analog to digital.",
+        "Sony's DCR-VX1000 paired three CCD sensors with tiny digital cassettes and a FireWire port, letting editors move footage onto desktop computers without generational quality loss.",
+        "Independent filmmakers, news crews, and skateboarding videographers quickly adopted the format."
+      ],
+      "must_preserve": [
+        "1995 MiniDV analog to digital",
+        "Sony DCR-VX1000 3 CCD sensors",
+        "FireWire computer transfer no generation loss",
+        "Independent filmmakers news crews skateboarding videographers"
+      ]
+    },
+    {
+      "id": "p4",
+      "section": "Moving Beyond Tape",
+      "target_words": 95,
+      "notes": [
+        "Within a decade of MiniDV, physical tape began giving way across consumer and broadcast cameras.",
+        "2000: Hitachi introduced MiniDVD camcorders; 2003: HDV added affordable high-definition capture to MiniDV tape, while Sony's XDCAM and Panasonic's P2 pushed broadcast professionals toward tapeless workflows.",
+        "2004: JVC released the first Everio hard-disk camcorder; 2006: Sony and Panasonic launched AVCHD, recording HD video directly onto flash memory and SD cards."
+      ],
+      "must_preserve": [
+        "2000 Hitachi MiniDVD",
+        "2003 HDV MiniDV tape",
+        "Sony XDCAM Panasonic P2 tapeless broadcast",
+        "2004 JVC Everio hard-disk",
+        "2006 Sony Panasonic AVCHD flash memory SD cards"
+      ]
+    },
+    {
+      "id": "p5",
+      "section": "Pocket Video, DSLRs, and Smartphones",
+      "target_words": 90,
+      "notes": [
+        "In 2006, Pure Digital introduced a pocket camera soon rebranded as Flip Video, whose built-in USB connector simplified online sharing.",
+        "Disruption accelerated from both above and below: in late 2008, Canon's EOS 5D Mark II still camera introduced full-frame 1080p video with shallow depth of field that small camcorder sensors struggled to match.",
+        "Meanwhile smartphones steadily absorbed casual filming, prompting Cisco to discontinue Flip Video in April 2011 just two years after acquiring it."
+      ],
+      "must_preserve": [
+        "2006 Pure Digital Flip Video direct USB",
+        "Late 2008 Canon EOS 5D Mark II still camera full-frame 1080p",
+        "Shallow depth of field small camcorder sensors",
+        "Smartphones casual filming",
+        "April 2011 Cisco discontinued Flip Video two years"
+      ]
+    },
+    {
+      "id": "p6",
+      "section": "Surviving Niches and Vintage Tape",
+      "target_words": 80,
+      "notes": [
+        "Close on grounded practical evidence rather than grand summary clichés: camcorders did not vanish, instead carving out durable niches in live events, houses of worship, sports, and broadcast news.",
+        "Explain why: long optical zooms, dependable cooling, and multi-hour battery life still outperform phones and cinema rigs on long shoots.",
+        "End concretely on renewed interest in vintage Hi8 and MiniDV cameras for their distinct archival look."
+      ],
+      "must_preserve": [
+        "Live events houses of worship sports broadcast news",
+        "Long optical zooms dependable cooling multi-hour battery",
+        "Vintage Hi8 MiniDV renewed interest"
+      ]
+    }
+  ]
+}

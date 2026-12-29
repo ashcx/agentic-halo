@@ -1,0 +1,126 @@
+{
+  "title": "Why Tokyo Builds Enough Homes to Keep Rent in Check",
+  "rationale": "Keeps T3v2's winning grounded opening hook inside Tokyo's private-rail transit hubs and immediately pairs it with the 1995-2020 rent-and-population paradox (fixing T3v2's 63.6% outline coverage drop so 100% of original facts survive), then contrasts North American municipal veto power, explains Japan's 1968/1992/2002 national 12-zone law, covers 1981/2000 seismic turnover and small-builder infill, and closes on Tokyo's physical trade-offs and realistic lessons for Western cities.",
+  "fact_ledger": [
+    "Tokyo is the world's most populous metropolitan region with a dense rail network carrying millions daily",
+    "Private commuter rail companies own shopping centers, apartments, and offices around stations, giving them a direct financial incentive to welcome density and riders",
+    "Between 1995 and 2020, greater Tokyo added roughly 2 million residents while inflation-adjusted rents stayed relatively stable",
+    "Contrast: London, San Francisco, Sydney, and Toronto saw modest population growth yet historic housing costs",
+    "Most North American cities place land-use power with local municipalities and neighborhood boards",
+    "Existing homeowners block apartments via single-family zoning, minimum lot sizes, parking mandates, and slow discretionary hearings; fragmented suburbs leave supply lagging job creation",
+    "Japan centralized zoning under the national City Planning Act of 1968, refined in 1992 and 2002",
+    "12 standardized national land-use zones replace thousands of municipal codes, from low-rise residential to mixed commercial/industrial",
+    "Broadly permissive as-of-right rules: low-rise residential zones often allow small apartments, corner shops, home offices, and daycares without neighborhood votes or variances",
+    "Higher-tier commercial zones impose minimal residential limits, allowing mid-rise and high-rise apartment towers above train stations, groceries, and restaurants",
+    "Japan treats buildings as depreciating assets rather than permanent heirlooms; major seismic-code updates in 1981 and 2000 spurred turnover of older timber houses and mid-century blocks",
+    "Cultural and financial expectation that buildings are rebuilt every 30 to 40 years (not government-mandated); predictable floor-area-ratio and slant-plane daylight formulas guide replacements",
+    "Tokyo issues more annual housing permits than England or Canada combined",
+    "Without unpredictable local hearings, small builders and cooperatives compete alongside mega-developers, keeping incremental construction steady across booms and downturns",
+    "Tokyo's skyline owes more to tens of thousands of modest mid-rise infill buildings per year than megaprojects; boring regulatory mechanics shape affordability more powerfully than flagship subsidies",
+    "Trade-offs: fast rebuilding erases architectural heritage unlike preservation in Paris or Kyoto; tiny one-room apartments often under 25 square meters trade space for transit affordability; narrow sun-shaded alleyways and fewer sprawling parks feel austere",
+    "Macroeconomic context: Japan's aging, slowly shrinking national population and decades of low interest rates also soften land speculation",
+    "Western suburbs use zoning to protect property values, minimize school overcrowding, and curb traffic; even without copying 40-year teardowns or micro-apartments, clear by-right rules near transit outperform parcel-by-parcel negotiation"
+  ],
+  "paragraphs": [
+    {
+      "id": "p1",
+      "section": "Private Rails and the Rent Paradox",
+      "target_words": 115,
+      "notes": [
+        "Open concretely at Tokyo's transit hubs: the world's most populous metropolitan area runs on a dense rail network carrying millions of passengers daily, where private commuter railroads themselves own station shopping malls, apartments, and offices—aligning rail profits directly with residential density.",
+        "Pair that scene with the 1995–2020 paradox: greater Tokyo added roughly 2 million residents while inflation-adjusted rents remained relatively stable, bewildering planners in London, San Francisco, Sydney, and Toronto where modest growth sent housing costs to record highs.",
+        "Introduce the thesis: Tokyo absorbs demand less through heroic architecture than through a pragmatic national zoning framework."
+      ],
+      "must_preserve": [
+        "World's most populous metropolitan region dense rail network millions daily",
+        "Private rail companies own station malls apartments offices",
+        "1995 2020 greater Tokyo 2 million residents stable inflation-adjusted rents",
+        "London San Francisco Sydney Toronto record housing costs"
+      ]
+    },
+    {
+      "id": "p2",
+      "section": "Fragmented Local Vetoes in North America",
+      "target_words": 85,
+      "notes": [
+        "Contrast Tokyo with most North American cities, where land-use power sits almost entirely with local municipalities and neighborhood boards.",
+        "Existing homeowners gain strong leverage to block apartments through single-family zoning, minimum lot sizes, parking mandates, and slow discretionary review hearings.",
+        "Across dozens of fragmented suburbs competing to exclude density, regional housing supply falls far behind job creation."
+      ],
+      "must_preserve": [
+        "North American municipalities neighborhood boards",
+        "Existing homeowners block apartments single-family zoning",
+        "Minimum lot sizes parking mandates discretionary hearings",
+        "Fragmented suburbs regional housing supply lags job creation"
+      ]
+    },
+    {
+      "id": "p3",
+      "section": "Twelve National As-of-Right Zones",
+      "target_words": 115,
+      "notes": [
+        "Japan took the opposite route, centralizing zoning under the national City Planning Act of 1968 and refining it in 1992 and 2002.",
+        "Instead of thousands of municipal codes, the nation shares 12 standardized land-use zones spanning low-rise residential to mixed commercial and industrial areas.",
+        "Rules are broadly permissive and as-of-right: even quiet low-rise residential zones frequently allow small apartments, corner shops, home offices, and daycares without neighborhood votes or variances.",
+        "Higher-tier commercial zones set minimal residential limits, letting mid-rise and high-rise apartment towers rise directly above train stations, groceries, and restaurants."
+      ],
+      "must_preserve": [
+        "City Planning Act 1968 1992 2002",
+        "12 standardized national land-use zones",
+        "As-of-right small apartments corner shops home offices daycares without neighborhood votes",
+        "Higher-tier commercial zones mid-rise high-rise above stations groceries restaurants"
+      ]
+    },
+    {
+      "id": "p4",
+      "section": "Depreciating Buildings and Permit Volume",
+      "target_words": 100,
+      "notes": [
+        "Japan also treats buildings as depreciating assets rather than permanent heirlooms.",
+        "Major seismic-code updates in 1981 and 2000 accelerated turnover of aging timber houses and mid-century blocks, reinforcing a cultural and financial expectation that structures are rebuilt every 30 to 40 years.",
+        "Because preset floor-area-ratio and slant-plane daylight formulas let owners predictably replace an old house with a duplex or small apartment building, Tokyo issues more annual housing permits than England or Canada combined."
+      ],
+      "must_preserve": [
+        "Depreciating assets permanent heirlooms",
+        "Seismic-code updates 1981 2000 timber mid-century",
+        "Rebuilt every 30 40 years",
+        "Floor-area-ratio slant-plane daylight duplex small apartment",
+        "Tokyo more annual housing permits than England Canada combined"
+      ]
+    },
+    {
+      "id": "p5",
+      "section": "Small Builders and Incremental Infill",
+      "target_words": 95,
+      "notes": [
+        "When permitting no longer hinges on unpredictable local hearings, smaller builders and cooperatives can participate alongside mega-developers.",
+        "That broad builder base keeps incremental neighborhood construction steady through economic booms and downturns alike.",
+        "Tokyo's skyline comes less from towering megaprojects than from tens of thousands of modest mid-rise infill buildings quietly absorbing newcomers each year—showing that boring regulatory mechanics often shape affordability more powerfully than flagship housing subsidies."
+      ],
+      "must_preserve": [
+        "Small builders cooperatives mega-developers",
+        "Steady booms downturns",
+        "Tens of thousands modest mid-rise infill buildings",
+        "Regulatory mechanics more powerfully than flagship subsidies"
+      ]
+    },
+    {
+      "id": "p6",
+      "section": "Real Trade-Offs and Portable Lessons",
+      "target_words": 140,
+      "notes": [
+        "Acknowledge concrete trade-offs and macroeconomic nuances honestly: fast rebuilding erases historic fabric that preservationists in Paris or Kyoto fight to protect, while compact one-room apartments often under 25 square meters trade living space for transit affordability, and narrow sun-shaded alleyways with fewer sprawling public parks can feel austere beside greener Western capitals.",
+        "Note Japan's aging, slowly shrinking national population and decades of low interest rates also soften land speculation—and critics rightly caution against copying Tokyo wholesale, since Western suburbs use zoning to protect property values, minimize school overcrowding, and curb traffic.",
+        "Close concretely: even without importing 40-year teardowns or micro-apartments, Western cities can borrow clear, predictable by-right rules near transit rather than relying on endless parcel-by-parcel negotiation, proving housing scarcity is largely a zoning choice."
+      ],
+      "must_preserve": [
+        "Paris Kyoto architectural heritage",
+        "One-room apartments under 25 square meters",
+        "Narrow sun-shaded alleyways fewer sprawling parks",
+        "Aging shrinking national population low interest rates",
+        "Western suburbs property values school overcrowding traffic",
+        "Without copying 40-year teardowns micro-apartments by-right rules near transit"
+      ]
+    }
+  ]
+}
