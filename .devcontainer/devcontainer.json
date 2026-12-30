@@ -1,0 +1,11 @@
+{
+  "name": "Agentic HALO",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt",
+  "postAttachCommand": "echo '\\n=== Agentic HALO Codespace Ready ===\\nRun ./setup.sh to sign into Modal ($30/mo free credits) and deploy your GPU server.\\nThen point your coding agent to .agents/skills/halo-writer/SKILL.md\\n'",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}

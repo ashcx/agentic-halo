@@ -37,8 +37,21 @@ DESKLIB_ID = "desklib/ai-text-detector-v1.01"
 NLI_MODEL_ID = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
 BGE_MODEL_ID = "BAAI/bge-small-en-v1.5"
 
-# Attach optional `huggingface-secret` for faster authenticated downloads (disable with HALO_NO_HF_SECRET=1)
-HF_SECRETS = [modal.Secret.from_name("huggingface-secret")] if os.environ.get("HALO_NO_HF_SECRET") != "1" else []
+def _optional_hf_secrets() -> list[modal.Secret]:
+    if os.environ.get("HALO_NO_HF_SECRET") == "1":
+        return []
+    if not modal.is_local():
+        return [modal.Secret.from_name("huggingface-secret")] if os.environ.get("HF_TOKEN") else []
+    try:
+        s = modal.Secret.from_name("huggingface-secret")
+        s.hydrate()
+        return [s]
+    except Exception:
+        return []
+
+
+# Auto-attach `huggingface-secret` when present in the user's Modal workspace; cleanly skip otherwise
+HF_SECRETS = _optional_hf_secrets()
 
 app = modal.App(APP_NAME)
 

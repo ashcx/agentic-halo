@@ -65,60 +65,67 @@ flowchart LR
 
 ---
 
-## Quickstart (Running on Modal Cloud GPUs)
+## Quickstart (Easiest: Copy-Paste One Skill Into Your Coding Agent)
 
-### 1. Install the Local CLI
+**No paid LLM API key required.** If you already use a coding agent (**Claude Code, Antigravity, Cursor, Codex, or Gemini CLI**) on a normal subscription, **one self-bootstrapping skill** handles everything—cloning the repo, installing Python dependencies, walking you through Modal's 1-click sign-in (**`$30/mo` free GPU credits** = ~85–150 essays/month free), deploying the pre-quantized 8-bit `OLMo-2-32B` model, and rewriting your essay:
+
+### Option A: Copy-Paste Straight Into Any Coding Agent
+Copy the contents of [`.agents/skills/halo-writer/SKILL.md`](.agents/skills/halo-writer/SKILL.md) (or point your agent directly to the raw skill URL):
+```text
+https://raw.githubusercontent.com/ashcx/agentic-halo/main/.agents/skills/halo-writer/SKILL.md
+```
+Then tell your agent:
+> *"Follow the halo-writer skill (starting from Stage -1 setup) to rewrite `my_essay.txt`."*
+
+Your agent will automatically set up `.venv`, prompt you once for Modal's 1-click browser login, deploy the cloud GPU server (~5 seconds, pulling [`lumineiary/OLMo-2-0325-32B-FP8-Dynamic`](https://huggingface.co/lumineiary/OLMo-2-0325-32B-FP8-Dynamic) directly from Hugging Face—**no quantization step needed**), and draft the essay.
+
+### Option B: 1-Click Cloud Terminal (GitHub Codespaces)
+Don't want Python locally? Open a free browser terminal pre-installed with `modal`:
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ashcx/agentic-halo)
+
+Then run one command:
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-modal setup
+./setup.sh
 ```
 
-### 2. Pre-Quantized Models (Public on Hugging Face — No GPU Prep Needed!)
-Both compressed versions of `OLMo-2-0325-32B` are already hosted publicly on Hugging Face, so **new users skip the 5-minute quantization step completely**:
-- **8-bit FP8 (Recommended — cleanest prose):** [`lumineiary/OLMo-2-0325-32B-FP8-Dynamic`](https://huggingface.co/lumineiary/OLMo-2-0325-32B-FP8-Dynamic) (~31 GB)
+### Pre-Quantized Models on Hugging Face
+Both compressed versions of `OLMo-2-0325-32B` are hosted publicly on Hugging Face so new users skip model compression completely:
+- **8-bit FP8 (Default — cleanest prose):** [`lumineiary/OLMo-2-0325-32B-FP8-Dynamic`](https://huggingface.co/lumineiary/OLMo-2-0325-32B-FP8-Dynamic) (~31 GB)
 - **4-bit AWQ (Faster/smaller):** [`lumineiary/OLMo-2-0325-32B-AWQ-W4A16`](https://huggingface.co/lumineiary/OLMo-2-0325-32B-AWQ-W4A16) (~17 GB)
 
-*(Optional)* For faster authenticated Hugging Face downloads in Modal, save your HF token once:
+*(Optional)* For faster authenticated Hugging Face downloads in Modal, save a free HF token once (`modal_server.py` auto-detects it when present and skips it cleanly when absent):
 ```bash
 modal secret create huggingface-secret HF_TOKEN=hf_your_token_here
-# Or pass HALO_NO_HF_SECRET=1 before `modal deploy` if you prefer anonymous downloads
 ```
 
-### 3. Deploy the Server
+### Manual CLI Commands (For Developers)
 ```bash
-modal deploy halo_engine/modal_server.py
-./halo health
-```
-*(If you ever want to re-quantize from scratch yourself, run `modal run halo_engine/quantize_olmo_fp8.py`.)*
+# 1. One-command setup & Modal deploy
+./setup.sh
 
-### 4. Draft an Essay Step-by-Step
-```bash
-# 1. Start a new project with your outline, source draft, and pre-2023 style sample
+# 2. Start a new project with your outline, source draft, and pre-2023 style sample
 ./halo init runs/camcorders \
   --plan benchmarks/plans/01_tech_history_camcorders.plan.json \
   --source benchmarks/sources/01_tech_history_camcorders.txt \
   --style-primer benchmarks/primers/camcorders.txt \
   --mode autoregressive --server fp8
 
-# 2. Ask the base model for 5 natural continuations from a short 0-4 word nudge
+# 3. Ask the base model for 5 natural continuations from a short 0-4 word nudge
 ./halo continue runs/camcorders --steer "Sony's 1983 Betamovie" --new-para --n 5 --temp 1.10 --max-tokens 140
 
-# 3. Pass all clean, accurate options so the tool picks randomly among them
+# 4. Pass all clean, accurate options so the tool picks randomly among them
 ./halo append runs/camcorders --options '[{"choice":"C0","quote":"..."},{"choice":"C3","quote":"..."}]'
 
-# 4. Check word count, base-model %, and remaining facts
+# 5. Check word count, base-model %, and remaining facts
 ./halo status runs/camcorders
 
-# 5. (Optional) Apply a tiny mechanical typo fix (capped at <=1% of words)
+# 6. (Optional) Apply a tiny mechanical typo fix (capped at <=1% of words)
 ./halo microfix runs/camcorders --para p5 --text-file /tmp/edit_p5.txt
 
-# 6. Compile the verified final text file
+# 7. Compile the verified final text file
 ./halo build runs/camcorders --out outputs/camcorders.txt
 ```
-
-If you use an AI coding agent to run this workflow automatically, point it to [`.agents/skills/halo-writer/SKILL.md`](.agents/skills/halo-writer/SKILL.md).
 
 ---
 
