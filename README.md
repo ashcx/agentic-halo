@@ -75,10 +75,15 @@ pip install -r requirements.txt
 modal setup
 ```
 
-### 2. Prepare the 8-bit Base Model (One-Time Setup, ~5 min, ~$0.31)
-Compresses `OLMo-2-32B` to 8-bit once and saves it to your Modal storage volume:
+### 2. Pre-Quantized Models (Public on Hugging Face — No GPU Prep Needed!)
+Both compressed versions of `OLMo-2-0325-32B` are already hosted publicly on Hugging Face, so **new users skip the 5-minute quantization step completely**:
+- **8-bit FP8 (Recommended — cleanest prose):** [`lumineiary/OLMo-2-0325-32B-FP8-Dynamic`](https://huggingface.co/lumineiary/OLMo-2-0325-32B-FP8-Dynamic) (~31 GB)
+- **4-bit AWQ (Faster/smaller):** [`lumineiary/OLMo-2-0325-32B-AWQ-W4A16`](https://huggingface.co/lumineiary/OLMo-2-0325-32B-AWQ-W4A16) (~17 GB)
+
+*(Optional)* For faster authenticated Hugging Face downloads in Modal, save your HF token once:
 ```bash
-modal run halo_engine/quantize_olmo_fp8.py
+modal secret create huggingface-secret HF_TOKEN=hf_your_token_here
+# Or pass HALO_NO_HF_SECRET=1 before `modal deploy` if you prefer anonymous downloads
 ```
 
 ### 3. Deploy the Server
@@ -86,6 +91,7 @@ modal run halo_engine/quantize_olmo_fp8.py
 modal deploy halo_engine/modal_server.py
 ./halo health
 ```
+*(If you ever want to re-quantize from scratch yourself, run `modal run halo_engine/quantize_olmo_fp8.py`.)*
 
 ### 4. Draft an Essay Step-by-Step
 ```bash

@@ -31,9 +31,14 @@ APP_NAME = "halo-olmo32b-server"
 OLMO_32B_ID = "allenai/OLMo-2-0325-32B"
 OLMO_FP8_DIR = "/cache/hf/olmo2-32b-fp8"
 OLMO_AWQ_DIR = "/cache/hf/olmo2-32b-awq"
+OLMO_FP8_HF_ID = os.environ.get("HALO_OLMO_FP8_REPO", "lumineiary/OLMo-2-0325-32B-FP8-Dynamic")
+OLMO_AWQ_HF_ID = os.environ.get("HALO_OLMO_AWQ_REPO", "lumineiary/OLMo-2-0325-32B-AWQ-W4A16")
 DESKLIB_ID = "desklib/ai-text-detector-v1.01"
 NLI_MODEL_ID = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
 BGE_MODEL_ID = "BAAI/bge-small-en-v1.5"
+
+# Attach optional `huggingface-secret` for faster authenticated downloads (disable with HALO_NO_HF_SECRET=1)
+HF_SECRETS = [modal.Secret.from_name("huggingface-secret")] if os.environ.get("HALO_NO_HF_SECRET") != "1" else []
 
 app = modal.App(APP_NAME)
 
@@ -171,6 +176,7 @@ def _join_preview(cur_para: str, steer: str, cand: str) -> str:
     gpu="L40S",
     image=olmo_image,
     volumes={"/cache/hf": hf_vol},
+    secrets=HF_SECRETS,
     max_containers=1,
     scaledown_window=45,
     startup_timeout=1200,
@@ -192,34 +198,33 @@ class OLMo32BServer:
         self.hf_model = None
         self.hf_tok = None
 
-        # 1. Primary fast path: pre-quantized compressed-tensors FP8_DYNAMIC + AsyncLLMEngine continuous batching + prefix caching on L40S
+        # 1. Primary fast path: pre-quantized FP8_DYNAMIC from local Volume if present, else public HF repo
         fp8_cfg = os.path.join(OLMO_FP8_DIR, "config.json")
-        if os.path.exists(fp8_cfg):
-            try:
-                from vllm.engine.arg_utils import AsyncEngineArgs
-                from vllm.engine.async_llm_engine import AsyncLLMEngine
+        fp8_model = OLMO_FP8_DIR if os.path.exists(fp8_cfg) else OLMO_FP8_HF_ID
+        self.model_path = fp8_model
+        used_hf_download = not os.path.exists(fp8_cfg)
+        try:
+            from vllm.engine.arg_utils import AsyncEngineArgs
+            from vllm.engine.async_llm_engine import AsyncLLMEngine
 
-                print(f"[OLMo32BServer] Loading pre-quantized {OLMO_FP8_DIR} via AsyncLLMEngine FP8 + prefix caching on L40S ...", flush=True)
-                engine_args = AsyncEngineArgs(
-                    model=OLMO_FP8_DIR,
-                    dtype="bfloat16",
-                    max_model_len=2048,
-                    max_num_seqs=24,
-                    gpu_memory_utilization=0.84,
-                    enable_prefix_caching=True,
-                    enforce_eager=False,
-                    trust_remote_code=False,
-                    disable_log_requests=True,
-                )
-                self.async_engine = AsyncLLMEngine.from_engine_args(engine_args)
-                self.backend = "vllm_fp8_async"
-            except Exception as e:
-                self.vllm_error = f"vllm_fp8_async {type(e).__name__}: {e}"
-                print(f"[OLMo32BServer] AsyncLLMEngine FP8 init failed ({self.vllm_error}); trying vLLM bitsandbytes NF4 ...", flush=True)
-                torch.cuda.empty_cache()
-        else:
-            self.vllm_error = f"missing {fp8_cfg}"
-            print(f"[OLMo32BServer] {self.vllm_error}; trying vLLM bitsandbytes NF4 ...", flush=True)
+            print(f"[OLMo32BServer] Loading pre-quantized {fp8_model} via AsyncLLMEngine FP8 + prefix caching on L40S ...", flush=True)
+            engine_args = AsyncEngineArgs(
+                model=fp8_model,
+                dtype="bfloat16",
+                max_model_len=2048,
+                max_num_seqs=24,
+                gpu_memory_utilization=0.84,
+                enable_prefix_caching=True,
+                enforce_eager=False,
+                trust_remote_code=False,
+                disable_log_requests=True,
+            )
+            self.async_engine = AsyncLLMEngine.from_engine_args(engine_args)
+            self.backend = "vllm_fp8_async"
+        except Exception as e:
+            self.vllm_error = f"vllm_fp8_async {type(e).__name__}: {e}"
+            print(f"[OLMo32BServer] AsyncLLMEngine FP8 init failed ({self.vllm_error}); trying vLLM bitsandbytes NF4 ...", flush=True)
+            torch.cuda.empty_cache()
 
         # 2. Fast backup: sync vLLM bitsandbytes 4-bit NF4 + prefix caching on L40S
         if self.async_engine is None and self.llm is None:
@@ -264,7 +269,7 @@ class OLMo32BServer:
             self.backend = "hf_8bit"
 
         # 4. Load co-resident Desklib AI detector (~1.7 GiB VRAM, fp32)
-        need_commit = (not _desklib_cached()) or (self.backend != "vllm_fp8_async")
+        need_commit = used_hf_download or (not _desklib_cached()) or (self.backend != "vllm_fp8_async")
         self.desk_net, self.desk_tok = _load_desklib_on_cuda()
         if need_commit:
             hf_vol.commit()
@@ -399,7 +404,7 @@ class OLMo32BServer:
             "continuous_batching": self.async_engine is not None,
             "max_num_seqs": 24 if self.async_engine is not None else 16,
             "model": OLMO_32B_ID,
-            "model_path": OLMO_FP8_DIR if self.backend.startswith("vllm_fp8") else OLMO_32B_ID,
+            "model_path": getattr(self, "model_path", OLMO_FP8_HF_ID) if self.backend.startswith("vllm_fp8") else OLMO_32B_ID,
             "gpu": torch.cuda.get_device_name(0),
         }
 
@@ -486,6 +491,7 @@ class OLMo32BServer:
     gpu="L40S",
     image=olmo_image,
     volumes={"/cache/hf": hf_vol},
+    secrets=HF_SECRETS,
     max_containers=2,
     scaledown_window=90,
     startup_timeout=1200,
@@ -505,14 +511,14 @@ class OLMo32BAWQServer:
         self.llm = None
 
         awq_cfg = os.path.join(OLMO_AWQ_DIR, "config.json")
-        if not os.path.exists(awq_cfg):
-            self.vllm_error = f"missing {awq_cfg}"
-            raise RuntimeError(self.vllm_error)
+        awq_model = OLMO_AWQ_DIR if os.path.exists(awq_cfg) else OLMO_AWQ_HF_ID
+        self.model_path = awq_model
+        used_hf_download = not os.path.exists(awq_cfg)
 
         try:
-            print(f"[OLMo32BAWQServer] Loading pre-quantized {OLMO_AWQ_DIR} via vLLM Marlin W4A16 + prefix caching on L40S ...", flush=True)
+            print(f"[OLMo32BAWQServer] Loading pre-quantized {awq_model} via vLLM Marlin W4A16 + prefix caching on L40S ...", flush=True)
             self.llm = LLM(
-                model=OLMO_AWQ_DIR,
+                model=awq_model,
                 dtype="bfloat16",
                 max_model_len=2048,
                 max_num_seqs=16,
@@ -527,8 +533,10 @@ class OLMo32BAWQServer:
             print(f"[OLMo32BAWQServer] vLLM AWQ4 init FAILED ({self.vllm_error})", flush=True)
             raise
 
+        need_commit = used_hf_download or (not _desklib_cached())
         self.desk_net, self.desk_tok = _load_desklib_on_cuda()
-        hf_vol.commit()
+        if need_commit:
+            hf_vol.commit()
         vram = torch.cuda.memory_allocated() / (1024 ** 3)
         print(
             f"[OLMo32BAWQServer] READY backend={self.backend} in {time.time() - t0:.1f}s | torch_vram={vram:.1f} GiB",
@@ -582,7 +590,7 @@ class OLMo32BAWQServer:
             "backend": self.backend,
             "vllm_error": self.vllm_error,
             "model": OLMO_32B_ID,
-            "model_path": OLMO_AWQ_DIR,
+            "model_path": getattr(self, "model_path", OLMO_AWQ_HF_ID),
             "gpu": torch.cuda.get_device_name(0),
         }
 
@@ -650,6 +658,7 @@ class OLMo32BAWQServer:
     gpu=["T4", "L4", "A10", "L40S"],
     image=scorer_image,
     volumes={"/cache/hf": hf_vol},
+    secrets=HF_SECRETS,
     max_containers=1,
     scaledown_window=60,
     startup_timeout=600,
